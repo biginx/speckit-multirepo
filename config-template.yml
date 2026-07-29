@@ -1,0 +1,55 @@
+# Multi-Repo Coordination Extension Configuration
+# Copied to .specify/extensions/multirepo/multirepo-config.yml on install.
+#
+# This file lives in your SPEC repo (the one that holds .specify/). It lists the
+# other, separate Git repositories that a feature spans. Paths are resolved
+# relative to the spec repo's project root.
+
+branch:
+  # Base branch that new feature branches are forked from in each member repo.
+  base: main
+  # Branch-naming policy: <type>/<description>, e.g. feature/proj-123-add-oauth.
+  # Set enforce: true to reject any mirrored branch that violates the policy
+  # (unknown type prefix, uppercase, consecutive/leading/trailing separators,
+  # dots outside a release/ branch). Trunk names (main/master/develop) are exempt.
+  naming:
+    enforce: false
+
+constitution:
+  # Path to the shared constitution inside the spec repo (source of truth)...
+  source: .specify/memory/constitution.md
+  # ...and where to write it inside each member repo when you run
+  # `speckit.multirepo.sync`.
+  #
+  # SIMPLE (coordinated-only) setup: members are plain git repos with no Spec
+  # Kit of their own -> keep the default target below.
+  #
+  # HYBRID setup: each member ALSO runs its own Spec Kit and has its own
+  # constitution at .specify/memory/constitution.md. To avoid overwriting it,
+  # sync the shared one to a DISTINCT file instead, e.g.:
+  #   target: .specify/memory/constitution.shared.md
+  # then have each member's own constitution reference that shared file.
+  target: .specify/memory/constitution.md
+
+# HYBRID NOTE — avoiding feature-number collisions:
+# If members run their own Spec Kit, they number features 001, 002, ...
+# independently of the hub. Give the HUB's git extension a namespace so its
+# mirrored branches never clash with a member's local ones. In the hub's
+# .specify/extensions/git/git-config.yml set:
+#   branch_prefix: shared      # hub features become shared/003-<slug>
+# The mirror carries the full name (prefix included) into each member.
+
+# Member repositories coordinated alongside this spec repo.
+#   id     - short label used in output (defaults to the folder name)
+#   path   - filesystem path relative to the spec repo root (e.g. ../backend)
+#   remote - optional origin URL; only needed if you use --fetch or --push
+#   role   - free-form label (service, web, mobile, infra, ...)
+members:
+  - id: backend
+    path: ../backend
+    remote: ""
+    role: service
+  - id: frontend
+    path: ../frontend
+    remote: ""
+    role: web

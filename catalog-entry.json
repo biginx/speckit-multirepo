@@ -1,0 +1,12 @@
+{
+  "multirepo": {
+    "name": "Multi-Repo Coordination",
+    "id": "multirepo",
+    "version": "1.0.0",
+    "description": "Coordinate spec-driven development across several separate Git repositories: mirror feature branches, cross-repo status, coordinated commits, and shared constitution sync.",
+    "author": "your-org",
+    "repository": "https://github.com/your-org/spec-kit-extension-multirepo",
+    "bundled": false,
+    "tags": ["multi-repo", "polyrepo", "git", "branching", "workflow"]
+  }
+}

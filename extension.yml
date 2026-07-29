@@ -1,0 +1,85 @@
+schema_version: "1.0"
+
+extension:
+  id: multirepo
+  name: "Multi-Repo Coordination"
+  version: "1.2.0"
+  description: "Coordinate spec-driven development across several separate Git repositories: mirror feature branches, cross-repo status, coordinated commits, shared constitution sync, and policy-compliant branch naming from tracker IDs (e.g. Jira)."
+  author: your-org
+  repository: https://github.com/your-org/spec-kit-extension-multirepo
+  license: MIT
+
+requires:
+  speckit_version: ">=0.8.0"
+  tools:
+    - name: git
+      required: true
+    - name: python
+      version: ">=3.9"
+      required: true
+
+provides:
+  commands:
+    - name: speckit.multirepo.init
+      file: commands/speckit.multirepo.init.md
+      description: "Validate (or scaffold) the member-repository config"
+    - name: speckit.multirepo.branch
+      file: commands/speckit.multirepo.branch.md
+      description: "Create/switch a matching feature branch across all member repos"
+    - name: speckit.multirepo.status
+      file: commands/speckit.multirepo.status.md
+      description: "Show branch, dirty state, and ahead/behind for each member repo"
+    - name: speckit.multirepo.commit
+      file: commands/speckit.multirepo.commit.md
+      description: "Coordinated commit across member repos with a shared message"
+    - name: speckit.multirepo.sync
+      file: commands/speckit.multirepo.sync.md
+      description: "Sync the shared constitution into each member repo"
+    - name: speckit.multirepo.jira-branch
+      file: commands/speckit.multirepo.jira-branch.md
+      description: "Create a policy-compliant branch from a Jira issue and mirror it across repos"
+
+  config:
+    - name: "multirepo-config.yml"
+      template: "config-template.yml"
+      description: "Member repositories, base branch, and constitution paths"
+      required: true
+
+hooks:
+  # Runs AFTER the core/git branch is created in the spec repo (git extension
+  # registers on before_specify at the default priority 10), then mirrors that
+  # branch name into every member repo. Higher priority number => runs later.
+  before_specify:
+    command: speckit.multirepo.branch
+    priority: 20
+    optional: false
+    description: "Mirror the feature branch into all member repos before specifying"
+
+  # After the constitution is written/updated, offer to propagate it.
+  after_constitution:
+    command: speckit.multirepo.sync
+    priority: 20
+    optional: true
+    prompt: "Sync the updated constitution into all member repos?"
+    description: "Propagate the shared constitution to member repos"
+
+  # After implementation, offer a coordinated commit across repos.
+  after_implement:
+    command: speckit.multirepo.commit
+    priority: 30
+    optional: true
+    prompt: "Commit outstanding changes across all member repos?"
+    description: "Coordinated commit across member repos after implementation"
+
+tags:
+  - "multi-repo"
+  - "polyrepo"
+  - "git"
+  - "branching"
+  - "workflow"
+
+config:
+  defaults:
+    base_branch: main
+    auto_push: false
+    constitution_sync: true
